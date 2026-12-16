@@ -137,6 +137,32 @@ class CoreTests(unittest.TestCase):
             self.assertEqual(marker.read_bytes(), before)
             self.assertEqual(sorted(p.name for p in target_root.iterdir()), [m.APP_NAME])
 
+    def test_installer_linked_source_is_noop(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            src = tmp / "source_skill"
+            shutil.copytree(SKILL_ROOT, src)
+            target_root = tmp / ".agents" / "skills"
+            target_root.mkdir(parents=True)
+            installed = target_root / m.APP_NAME
+            try:
+                if os.name == "nt":
+                    import _winapi
+                    _winapi.CreateJunction(str(src), str(installed))
+                else:
+                    os.symlink(src, installed, target_is_directory=True)
+            except OSError as exc:
+                self.skipTest(f"cannot create directory link here: {exc}")
+            marker = src / "SKILL.md"
+            before = marker.read_bytes()
+            result = inst.install_skill(src=src, target_root=target_root)
+            self.assertEqual(result["status"], "already_in_place")
+            self.assertTrue(os.path.samefile(installed, src))
+            self.assertTrue(marker.is_file())
+            self.assertEqual(marker.read_bytes(), before)
+            self.assertEqual(sorted(p.name for p in target_root.iterdir()), [m.APP_NAME])
+            self.assertFalse((tmp / ".agents" / "skill-backups").exists())
+
     def test_installer_backup_and_sensitive_exclusion(self):
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)

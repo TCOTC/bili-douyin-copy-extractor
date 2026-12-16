@@ -5,7 +5,8 @@ install_skill.py —— 安全安装技能到单个 Agent 的 skills 目录（�
 
 - 默认只安装到 ~/.agents/skills（DSH/Codex 等通用 skills 根）。
 - 安装前先复制到临时目录；目标已存在时先改名为时间戳备份，再原子替换。
-- 如果运行的就是已安装副本（源 == 目标），直接跳过，不会自覆盖/自毁。
+- 如果运行的就是已安装副本（源 == 目标），或技能目录是指向同一源码目录的
+  链接（符号链接/junction），直接跳过，不会自覆盖/自毁，也不会把链接拆成副本。
 - 明确排除 cookies、.env、结果、媒体、缓存、venv 等敏感/不需要的文件。
 
 依赖与模型由 scripts/run_skill.py --setup 在独立用户级 venv 中管理。
@@ -98,7 +99,7 @@ def install_skill(src: Path | None = None, target_root: Path | None = None, dry_
     target_root = (target_root or (Path.home() / ".agents" / "skills")).expanduser().resolve()
     dst = target_root / SKILL_NAME
 
-    if src == dst:
+    if src == dst or (dst.exists() and os.path.samefile(src, dst)):
         return {"status": "already_in_place", "target": dst, "backup": None}
     if dry_run:
         return {"status": "would_install", "target": dst, "backup": None}
