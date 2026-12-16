@@ -1,0 +1,37 @@
+# Secrets
+cookies.txt
+*.cookies.txt
+.env
+.env.*
+
+# Downloaded media, transcripts and extraction outputs
+试提取/
+提取结果/
+outputs/
+*.mp4
+*.mkv
+*.webm
+*.mov
+*.mp3
+*.m4a
+*.wav
+
+# Local-only verification notes
+验收记录.md
+
+# Environments and caches
+.venv/
+venv/
+runtime/
+models/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

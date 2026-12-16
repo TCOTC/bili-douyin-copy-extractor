@@ -1,0 +1,11 @@
+# 固定到已在本机实测过的版本；由 setup_runtime.py 安装进独立 venv，不装系统 Python。
+faster-whisper==1.2.1
+yt-dlp==2026.12.12
+imageio-ffmpeg==0.8.2
+
+# Windows + NVIDIA GPU (faster-whisper / CTranslate2 需要 cuBLAS 12 与 cuDNN 9)；
+# 只在 Windows 安装，Linux 可用系统 CUDA 或按 faster-whisper 文档处理。
+nvidia-cublas-cu12==12.9.2.10 ; sys_platform == "win32"
+nvidia-cudnn-cu12==9.29.0.40 ; sys_platform == "win32"
+nvidia-cuda-runtime-cu12==12.9.79 ; sys_platform == "win32"
+nvidia-cuda-nvrtc-cu12==12.9.86 ; sys_platform == "win32"
